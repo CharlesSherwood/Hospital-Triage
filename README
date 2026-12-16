@@ -1,0 +1,85 @@
+# Hospital Triage Priority Queue
+
+A Python simulation of an emergency-room waiting list. A `TriageSystem` class uses a
+heap-backed priority queue so the highest-severity patient is always treated next, and
+patients with equal severity are treated in arrival order (first come, first served).
+
+This is a programming model of priority handling, not a clinical triage protocol.
+
+## Severity levels
+
+| Severity | Description |
+|---|---|
+| 5 | Life-threatening |
+| 4 | Critical |
+| 3 | Serious but stable |
+| 2 | Moderate |
+| 1 | Minor |
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `triage_system.py` | The `TriageSystem` class |
+| `main.py` | Demonstration driver |
+| `test_triage_system.py` | Automated `unittest` tests |
+
+## Requirements
+
+Python 3.8 or newer. No third-party packages are needed (only the standard library's
+`heapq` and `unittest`).
+
+## Running the program
+
+From the project folder:
+
+    python main.py
+
+(On some systems use `python3` instead of `python`.) The driver adds eight sample
+patients, peeks at the next one, treats everyone in priority order, and then
+demonstrates an empty queue and invalid input.
+
+## Running the tests
+
+    python -m unittest -v
+
+All tests should pass.
+
+## How it works
+
+Patients are stored in a private list managed with Python's `heapq` module. Each entry is
+the tuple `(-severity, arrival_order, name)`:
+
+- `heapq` is a min-heap, so negating the severity makes the most urgent patient the
+  smallest tuple.
+- `arrival_order` comes from a counter that belongs to each `TriageSystem` instance and
+  breaks ties between equal severities.
+- The name is only data; it never decides the order.
+
+## Public methods
+
+| Method | Behavior | Time |
+|---|---|---|
+| `add_patient(name, severity)` | Adds a patient. Raises `ValueError` for an empty or non-string name, or a severity that is not an integer from 1 to 5. The queue is unchanged on error. | O(log n) |
+| `process_next()` | Removes and returns `(name, severity)`, or `None` if empty. | O(log n) |
+| `peek_next()` | Returns the next `(name, severity)` without removing it, or `None` if empty. | O(1) |
+| `is_empty()` | `True` if no patients are waiting. | O(1) |
+| `size()` | Number of waiting patients. | O(1) |
+| `clear()` | Removes all waiting patients (the arrival counter is not reset). | O(n) |
+
+Space use is O(n) for n waiting patients.
+
+## Example
+
+    from triage_system import TriageSystem
+
+    triage = TriageSystem()
+    triage.add_patient("Bob", 2)
+    triage.add_patient("Sofia", 5)
+    triage.peek_next()      # ('Sofia', 5)
+    triage.process_next()   # ('Sofia', 5)
+    triage.process_next()   # ('Bob', 2)
+    triage.process_next()   # None
+
+Expected treatment order for the sample scenario (Sofia 5, Bob 2, Charlie 4, Diana 3,
+Eli 1, Tom 4, Alice 5, Rachel 4): Sofia, Alice, Charlie, Tom, Rachel, Diana, Bob, Eli.
